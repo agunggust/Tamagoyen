@@ -1,4 +1,4 @@
-# TamagTamagoyen
+# Tamagoyen
 
 Widget iPhone ala Tamagotchi: kucing oren pixel yang ikut menjalani harimu.
 
