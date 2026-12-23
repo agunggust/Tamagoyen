@@ -15,7 +15,7 @@ Tamagoyen punya empat stat yang turun seiring waktu. Kasih makan, mandikan, tidu
 - Mode Mini: jendela kecil yang selalu tampil di atas aplikasi lain
 - Pengingat: notifikasi saat Tamagoyen lapar, bosan, ngantuk, atau dekil, selama aplikasinya terbuka
 
-Mode Mini, Pengingat, dan penyimpanan ke akun Claude hanya ada saat dijalankan lewat app Claude. Ketiganya masih baru dan belum dites di aplikasi yang terpasang.
+Mode Mini, Pengingat, dan penyimpanan ke akun Claude hanya ada saat dijalankan lewat app Claude.
 
 ### Cara menjalankan versi desktop
 
