@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tamagoyen</title>
+<meta name="claude:search" content="Tamagoyen is a virtual pet game in the style of a Tamagotchi: an orange pixel cat in a deep teal room. Its fullness, mood, energy and cleanliness fall in real time. The player feeds, bathes, plays with, exercises or puts the cat to sleep, and its face changes to match. It can be installed as a desktop app and floated above other windows.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["overlay","notifications"]}</script>
+<style>
+:root{color-scheme:dark;--ground:#0f2f38;--wall:#255763;--well:#1c4b57;--ink:#fff4e3;--soft:#c3d0cb;--tint:#ffa24a;--off:#3d626b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:500 16px/1.35 Nunito,ui-rounded,"Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:minmax(190px,1fr) auto}
+#room{position:relative;overflow:hidden;background:var(--wall);app-region:drag}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;shape-rendering:crispEdges}
+#bar{position:absolute;top:10px;right:10px;display:flex;gap:8px;app-region:no-drag}
+#bar button{background:#0f2f38e6;border-radius:12px;min-height:44px;padding:0 14px;font-size:14px;font-weight:700}
+#bar button[aria-pressed=true]{background:var(--ink);color:var(--ground)}
+#say{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--ground);font:600 24px/1 "Pixelify Sans",Nunito,sans-serif;padding:10px 16px;border-radius:6px}
+#panel{padding:16px;display:grid;gap:14px;align-content:center;width:100%;max-width:620px;margin:auto}
+#head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+h1{font:600 38px/1.05 "Pixelify Sans",Nunito,sans-serif;margin:0}
+#next{color:var(--soft);font-size:15px}
+#stats{display:grid;gap:8px}
+.stat{display:grid;grid-template-columns:20px 66px minmax(0,1fr) 44px 128px;gap:10px;align-items:center;font-size:15px}
+.stat b{text-align:right;font-variant-numeric:tabular-nums}
+.stat small{font-size:13px;color:var(--soft);text-align:right;white-space:nowrap}
+.blocks{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.blocks i{height:13px;border-radius:3px;background:var(--off)}
+.blocks i.on{background:var(--ink)}
+.low .blocks i.on{background:var(--tint)}
+.low small,.low b,.low svg{color:var(--tint)}
+svg.ic{width:20px;height:20px;display:block;fill:currentColor;shape-rendering:crispEdges}
+#acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#acts button{background:var(--well);border-radius:12px;min-height:58px;padding:8px 10px;display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 10px;align-items:center;text-align:left}
+#acts svg{color:var(--tint);grid-row:1/3}
+#acts b{font-weight:800;font-size:15px;line-height:1.2}
+#acts small{font-size:13px;line-height:1.2;color:var(--soft)}
+#acts button:hover{background:#286270}
+#acts button:active,#care:active{transform:translateY(2px)}
+#acts button[aria-pressed=true]{background:var(--ink);color:var(--ground)}
+#acts button[aria-pressed=true] small{color:#3c5a60}
+#acts button[aria-pressed=true] svg{color:#b8540c}
+#care{display:none;background:var(--ink);color:var(--ground);border-radius:22px;min-height:44px;font-weight:800}
+#note{margin:0;font-size:14px;color:var(--soft)}
+#cat{animation:breathe 2.4s steps(2) infinite}
+#cat.hop{animation:hop .35s steps(3) 3}
+#cat.tidur{animation-duration:4.8s}
+#lids{animation:blink 5s steps(1) infinite}
+@keyframes breathe{50%{transform:translateY(.5px)}}
+@keyframes hop{50%{transform:translateY(-2px)}}
+@keyframes blink{0%,96%{opacity:0}97%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#cat,#cat.hop,#lids{animation:none}#lids{opacity:0}}
+@media(max-width:440px){.stat{grid-template-columns:20px 62px minmax(0,1fr) 42px}.stat small{display:none}.low small{display:none}
+ #acts button{padding:8px;gap:0 8px}}
+@media(min-width:680px) and (min-height:301px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(400px,1fr)}#panel{padding:24px}}
+@media(max-height:560px) and (min-height:301px) and (max-width:679px){#app{height:auto;min-height:100%}}
+/* the small floating window */
+@media(max-height:300px){
+ #app{grid-template:minmax(0,1fr)/42% minmax(0,1fr)}
+ #panel{padding:12px 14px;gap:8px}
+ h1{font-size:24px}#next,#acts,#note,.stat span,.stat small{display:none}
+ #stats{gap:5px}.stat{grid-template-columns:18px minmax(0,1fr) 40px;gap:8px;font-size:14px}
+ svg.ic{width:18px;height:18px}.blocks i{height:9px}
+ #care{display:block}#say{top:8px;font-size:18px;padding:7px 10px}
+ #bar{left:8px;right:auto;top:auto;bottom:8px}#bar #bell,#bar #install,#bar claude-share{display:none}
+ #bar button{min-height:32px;padding:0 10px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<main id="app">
+  <section id="room" aria-label="Kamar Tamagoyen">
+    <svg id="scene" role="img" aria-label="Kucing oren"></svg>
+    <div id="say" role="status" hidden></div>
+    <div id="bar">
+      <button id="install" hidden>Pasang di desktop</button>
+      <button id="bell" aria-pressed="false" hidden>Pengingat</button>
+      <button id="float" aria-pressed="false" hidden>Mini</button>
+      <claude-share></claude-share>
+    </div>
+  </section>
+  <section id="panel">
+    <div id="head"><h1 id="word">Tamagoyen</h1><div id="next"></div></div>
+    <div id="stats"></div>
+    <button id="care"></button>
+    <div id="acts"></div>
+    <p id="note" role="status" hidden></p>
+  </section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const HOUR = 3600000, LOW = 30;
+
+/* ---- Rules, the same as the iPhone widget ---- */
+const STATS = [
+  { name: "Kenyang", icon: "bowl", low: "Lapar", need: "Butuh makan" },
+  { name: "Mood", icon: "pad", low: "Bosan", need: "Butuh main" },
+  { name: "Energi", icon: "bolt", low: "Ngantuk", need: "Butuh tidur" },
+  { name: "Bersih", icon: "drop", low: "Dekil", need: "Butuh mandi" },
+];
+// Points per hour for food, mood, energy, clean. An activity stops by itself after CAP hours
+const RATE = { idle: [-8, -5, -6, -4], tidur: [-4, 0, 12.5, -2], main: [-8, 20, -8, -4], olahraga: [-14, 10, -15, -20], kerja: [-8, -6, -9, -4] };
+const CAP = { tidur: 12, main: 4, olahraga: 3, kerja: 12 };
+const DOING = { tidur: "Tidur", main: "Main", olahraga: "Olahraga", kerja: "Kerja" };
+const FOODS = {
+  makan: { add: [40, 0, 0, 0], say: ["Nyam!", "Cukup!"] },
+  camilan: { add: [5, 15, 0, 0], say: ["Enak!", "Lagi!"] },
+  kopi: { add: [0, 0, 20, 0], say: ["Melek!", "Segar!"] },
+};
+const ACTS = [
+  { k: "makan", name: "Makan", icon: "bowl", line: "+40 kenyang" },
+  { k: "camilan", name: "Camilan", icon: "cake", line: "+15 mood" },
+  { k: "kopi", name: "Kopi", icon: "cup", line: "+20 energi" },
+  { k: "main", name: "Main", icon: "pad", line: "Mood naik" },
+  { k: "olahraga", name: "Olahraga", icon: "bell", line: "Bikin lapar" },
+  { k: "kerja", name: "Kerja", icon: "bag", line: "Bikin capek" },
+  { k: "tidur", name: "Tidur", icon: "moon", line: "Energi naik" },
+  { k: "mandi", name: "Mandi", icon: "drop", line: "Bersih lagi" },
+  { k: "sakit", name: "Sakit", icon: "temp", line: "Tandai sakit" },
+];
+
+const doingAt = (s, t) => (s.doing && t < s.doing.since + CAP[s.doing.k] * HOUR ? s.doing.k : null);
+const valuesAt = (s, t) => {
+  const at = s.at, end = s.doing ? s.doing.since + CAP[s.doing.k] * HOUR : at, mid = Math.max(at, Math.min(t, end));
+  const run = (v, from, to, mode) => v.map((x, i) => Math.max(0, Math.min(100, x + (RATE[mode][i] - (s.sick && mode !== "tidur" && (i === 1 || i === 2) ? 3 : 0)) * Math.max(0, to - from) / HOUR)));
+  return run(s.doing ? run(s.v, at, mid, s.doing.k) : s.v, mid, t, "idle");
+};
+const lowAt = (s, now, i) => { for (let t = now; t < now + 48 * HOUR; t += HOUR / 6) if (valuesAt(s, t)[i] < LOW) return t; return null; };
+const fresh = now => ({ v: [60, 75, 80, 90], at: now, born: now, doing: null, sick: 0 });
+
+// One press, applied to a state. Presses are kept as {k, t} so they can be replayed on the saved cat
+const apply = (old, op) => {
+  const t = Math.max(old.at, op.t), s = { ...old, v: valuesAt(old, t), at: t, doing: doingAt(old, t) ? old.doing : null };
+  const wake = () => { if (s.doing && s.doing.k === "tidur") s.doing = null; };
+  if (FOODS[op.k]) { wake(); s.v = s.v.map((x, i) => Math.min(100, x + FOODS[op.k].add[i])); }
+  else if (op.k === "mandi") { wake(); s.v[3] = 100; }
+  else if (op.k === "sakit") s.sick = 1;
+  else if (op.k === "sembuh") s.sick = 0;
+  else if (op.k === "selesai") s.doing = null;
+  else if (DOING[op.k]) s.doing = { k: op.k, since: t };
+  return s;
+};
+
+/* ---- Saved data: this computer first, then the account's private record ---- */
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem("tamagoyen-" + k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem("tamagoyen-" + k, JSON.stringify(v)); } catch {} },
+};
+const valid = s => !!s && Array.isArray(s.v) && s.v.length === 4 && s.v.every(Number.isFinite) && Number.isFinite(s.at) && Number.isFinite(s.born) && (!s.doing || (CAP[s.doing.k] && Number.isFinite(s.doing.since)));
+const local = store.get("cat");
+let base = local && valid(local.base) ? local.base : fresh(Date.now());
+let pending = local && Array.isArray(local.pending) ? local.pending : [];
+let state = pending.reduce(apply, base);
+let doc = null, ready = false, saving = false, late = null;
+
+const keep = () => { state = pending.reduce(apply, base); store.set("cat", { base, pending }); };
+const note = text => { $("note").textContent = text; $("note").hidden = !text; };
+const adopt = d => { if (valid(d)) { base = { v: [...d.v], at: d.at, born: d.born, doing: d.doing ? { ...d.doing } : null, sick: d.sick ? 1 : 0 }; keep(); render(); } };
+async function save() {
+  if (!doc || !ready || saving || !pending.length) return;
+  saving = true; late = null;
+  const before = base, ops = pending, sent = { ...state, rev: Math.random().toString(36).slice(2) };
+  base = state; pending = [];
+  let ok = true;
+  try { await doc.set(sent); note(""); }
+  catch { ok = false; base = before; pending = ops.concat(pending); note("Belum tersimpan ke akun. Dicoba lagi sebentar lagi."); }
+  saving = false; keep();
+  if (ok && late && late.rev !== sent.rev && late.at > sent.at) adopt(late);
+  late = null;
+  if (ok) save(); else setTimeout(save, 30000);
+}
+async function connect() {
+  if (!window.claude?.use) return;
+  const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+  const id = db && user && await user.id();
+  if (!id) return;
+  doc = db.doc("data/users/" + id + "/pet");
+  doc.onSnapshot(snap => {
+    if (!snap.exists) { if (!snap.metadata?.fromCache) { ready = true; save(); } return; }
+    const d = snap.data();
+    if (saving) { late = d; return; }
+    adopt(d);
+    if (!snap.metadata?.fromCache) { ready = true; save(); }
+  }, () => note("Data akun tidak terbaca. Kucingmu disimpan di komputer ini dulu."));
+}
+
+/* ---- Pixel art ---- */
+const INK = "#FFF4E3";
+const COLOR = { O: "#F68B2C", D: "#C75F12", W: "#FFE9CC", P: "#FF9DA8", K: "#17323A", Z: INK, B: "#6CC7F2", R: "#F2594B", M: "#8A6A4A", G: "#4E9B62", T: "#B9653A", S: "#FFD36B", N: "#DDF3FB", Y: "#8B5636" };
+const CAT = ["................", "..O..........O..", "..OO........OO..", "..OPO..DD..OPO..", "..OOOOODDOOOOO..", ".OOOOODDDDOOOOO.", ".OOOOOOOOOOOOOO.", ".OOWKOOOOOOWKOO.", ".OOKKOOOOOOKKOO.", ".DOOOWWPPWWOOOD.", ".OOOWWKWWKWWOOO.", "..OOOWWKKWWOOO..", "...OOOOOOOOOO...", "..OOWWOOOOWWOO.."];
+const JOY = { 7: ".OOOKOOOOOOKOOO.", 8: ".OOKOKOOOOKOKOO." }, SAD = { 7: ".OOOOOOOOOOOOOO.", 10: ".OOOWWWKKWWWOOO." };
+const FACE = {
+  happy: JOY, fine: {}, low: SAD,
+  dirty: { ...SAD, 5: ".OOMMODDDDOOOOO.", 6: ".OOOMOOOOOOOMMO.", 12: "...OMMOOOOOO....", 13: "..OOMWOOOOWMOO.." },
+  tidur: { 0: "......ZZZ.......", 1: "..O.....Z....O..", 2: "..OO...ZZZ..OO..", 7: ".OOOOOOOOOOOOOO.", 8: ".OKKKOOOOOOKKKO.", 10: ".OOOWWWKKWWWOOO.", 11: "..OOOWWWWWWOOO.." },
+  main: { ...JOY, 0: ".......RR.......", 1: "..O...RRRR...O..", 2: "..OO..RRRR..OO..", 3: "..OPO..RR..OPO.." },
+  olahraga: { 5: ".BBBBBBBBBBBBBB.", 6: ".BBBBBBBBBBBBBB." },
+  kerja: { 6: ".OKKKKOOOOKKKKO.", 7: ".OKWWKKKKKKWWKO.", 8: ".OKKKKOOOOKKKKO." },
+  sick: { ...SAD, 1: "..O...BBBB...O..", 2: "..OO.BBBBBB.OO..", 3: "..OPOBBBBBBOPO.." },
+};
+const ICON = {
+  bowl: ["..#..#..", ".#..#...", "..#..#..", "........", "########", "########", ".######.", "..####.."],
+  cake: ["...##...", "...#....", ".######.", "########", "#.##.##.", "########", "########", ".######."],
+  cup: ["..#.#...", "...#.#..", "........", "######..", "#######.", "######.#", "#######.", ".####..."],
+  pad: ["........", ".######.", "########", "#.####.#", "...##...", "#.####.#", "########", ".##..##."],
+  bell: ["........", ".#....#.", "##....##", "########", "########", "##....##", ".#....#.", "........"],
+  bag: ["..####..", "..#..#..", "########", "########", "###..###", "........", "########", "########"],
+  moon: ["...###..", "..###...", ".###....", ".###....", ".###...#", ".#######", "..#####.", "...###.."],
+  drop: ["...##...", "...##...", "..####..", ".######.", ".######.", ".####.#.", ".######.", "..####.."],
+  bolt: ["....##..", "...##...", "..##....", ".######.", "....##..", "...##...", "..##....", "..#....."],
+  temp: ["...##...", "..#..#..", "..#..#..", "..####..", "..####..", ".######.", ".######.", "..####.."],
+};
+const px = (rows, x, y, color) => rows.map((r, j) => [...r.matchAll(/([^.])\1*/g)].map(m => `<rect x="${x + m.index}" y="${y + j}" width="${m[0].length}" height="1" fill="${color || COLOR[m[1]]}"/>`).join("")).join("");
+const box = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+const icon = k => `<svg class="ic" viewBox="0 0 8 8" aria-hidden="true">${px(ICON[k], 0, 0, "currentColor")}</svg>`;
+const catArt = (face, x, y) => px(CAT.map((r, i) => FACE[face][i] || r), x, y);
+
+// The room. y = 0 is where the wall meets the floor, the cat stands in the middle
+function room(face, food, hour) {
+  const r = $("scene").getBoundingClientRect();
+  if (!r.width || !r.height) return "";
+  const u = Math.min(r.width / 26, r.height / 19), w = r.width / u, h = r.height / u, x0 = -w / 2, y0 = 5 - h;
+  $("scene").setAttribute("viewBox", `${x0} ${y0} ${w} ${h}`);
+  const night = hour < 5 || hour >= 19, dusk = !night && (hour < 7 || hour >= 17);
+  const sky = night ? "#14264A" : dusk ? "#F2A074" : "#8FD3F0";
+  // Beside the cat when the room is wide, above it when it is tall
+  const wide = w >= 38, tall = !wide && h >= 31, wx = wide ? -18 : tall ? -5 : -11.5, wy = wide ? -13 : tall ? -24 : -12.5;
+  const win = box(wx - 1, wy - 1, 12, 11, "#C98A55") + box(wx, wy, 10, 9, sky)
+    + (night ? px(["ZZ", "ZZ"], wx + 7, wy + 1) + [[1, 2], [4, 1], [3, 5], [8, 6]].map(p => box(wx + p[0], wy + p[1], .5, .5, INK)).join("") : px(["SS", "SS"], wx + (dusk ? 2 : 7), wy + (dusk ? 5 : 1)) + (dusk ? "" : px([".NN..", "NNNNN"], wx + 1, wy + 4)))
+    + box(wx + 4.5, wy, 1, 9, "#C98A55") + box(wx, wy + 4, 10, .6, "#C98A55") + box(wx - 2, wy + 9.5, 14, 1, "#A96B3C");
+  const plant = w >= 38 ? px(["..G..G.", "G.GG.GG", "GGG.GG.", ".GGGG..", "..GG...", ".TTTTT.", ".TTTTT.", "..TTT.."], 12, -7) : "";
+  const fill = Math.round(food / 34);
+  const bowl = w >= 26 ? (fill ? box(9.5 - fill / 2, .6, 1 + fill, 1, "#8B5636") : "") + px(["RRRRR", ".RRR."], 7.5, 1.5) : "";
+  return box(x0, y0, w, -y0, "#255763") + box(x0, -1, w, 1, "#1C4B57") + box(x0, 0, w, 5, "#A8643A")
+    + box(x0, 1.6, w, .25, "#8E5230") + box(x0, 3.4, w, .25, "#8E5230") + win + plant
+    + box(-11, 1, 22, 2.6, "#E9C48F") + box(-10, 1.5, 20, 1.6, "#D9854F") + box(-6, 2, 12, .7, "#7A3F1F")
+    + `<g id="cat">${catArt(face, -8, -11.5)}${["happy", "fine", "olahraga"].includes(face) && face !== "happy" ? `<g id="lids">${box(-5, -4.5, 2, 2, COLOR.O) + box(-5, -3, 2, .5, COLOR.K) + box(3, -4.5, 2, 2, COLOR.O) + box(3, -3, 2, .5, COLOR.K)}</g>` : ""}</g>` + bowl;
+}
+
+/* ---- Screen ---- */
+$("stats").innerHTML = STATS.map(S => `<div class="stat">${icon(S.icon)}<span>${S.name}</span><div class="blocks" role="img">${"<i></i>".repeat(10)}</div><b></b><small></small></div>`).join("");
+$("acts").innerHTML = ACTS.map(a => `<button id="act-${a.k}">${icon(a.icon)}<b>${a.name}</b><small>${a.line}</small></button>`).join("");
+const clock = t => new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+const day = t => new Date(t).setHours(0, 0, 0, 0);
+const when = (t, now) => ["", "besok ", "lusa "][Math.round((day(t) - day(now)) / 86400000)] + clock(t);
+const soonest = now => { const p = STATS.map((S, i) => ({ S, at: lowAt(state, now, i) })).filter(x => x.at).sort((a, b) => a.at - b.at)[0]; return p ? p.S.low + " " + when(p.at, now) : "Semua aman"; };
+let drawn = "", say = "", sayTimer = 0, care = "makan", wasLow = null;
+
+function render(force) {
+  const now = Date.now(), v = valuesAt(state, now), k = doingAt(state, now), min = v.indexOf(Math.min(...v)), low = v[min] < LOW;
+  const word = k ? DOING[k] : state.sick ? "Sakit" : low ? STATS[min].low : v[min] >= 55 ? "Senang" : "Santai";
+  const face = k === "tidur" ? k : state.sick ? "sick" : k || (say ? "happy" : low ? (min === 3 ? "dirty" : "low") : v[min] >= 55 ? "happy" : "fine");
+  const age = Math.round((day(now) - day(state.born)) / 86400000);
+  $("word").textContent = word;
+  $("next").textContent = (k ? "Sejak " + clock(state.doing.since) : low ? STATS[min].need : soonest(now)) + ", " + (age > 0 ? "umur " + age + " hari" : "hari pertama");
+  [...$("stats").children].forEach((row, i) => {
+    const p = Math.round(v[i]), at = lowAt(state, now, i), bad = v[i] < LOW;
+    row.classList.toggle("low", bad);
+    [...row.querySelectorAll("i")].forEach((b, j) => b.classList.toggle("on", j < Math.round(p / 10)));
+    row.querySelector(".blocks").setAttribute("aria-label", STATS[i].name + " " + p + "%");
+    row.querySelector("b").textContent = p + "%";
+    row.querySelector("small").textContent = bad ? STATS[i].low : at ? STATS[i].low + " " + when(at, now) : "Aman";
+    row.title = bad ? STATS[i].need : at ? STATS[i].low + " " + when(at, now) : "";
+  });
+  for (const a of ACTS) {
+    const b = $("act-" + a.k), on = a.k === k || (a.k === "sakit" && !!state.sick);
+    b.setAttribute("aria-pressed", on);
+    b.children[1].textContent = !on ? a.name : a.k === "sakit" ? "Sembuh" : a.k === "tidur" ? "Bangun" : "Selesai";
+    b.children[2].textContent = !on ? a.line : a.k === "sakit" ? "Lagi sakit" : a.k === "tidur" ? "Lagi tidur" : "Lagi " + a.name.toLowerCase();
+  }
+  care = k ? k : ["makan", "main", "tidur", "mandi"][min];
+  $("care").textContent = k ? (k === "tidur" ? "Bangun" : "Selesai") : ACTS.find(a => a.k === care).name;
+  const hour = new Date(now).getHours(), key = [face, Math.round(v[0] / 34), hour].join();
+  if (force || key !== drawn) { drawn = key; $("scene").innerHTML = room(face, v[0], hour); $("scene").setAttribute("aria-label", "Kucing oren, " + word); $("cat")?.classList.toggle("tidur", face === "tidur"); }
+  // Remind once when a stat becomes low, not while the cat sleeps
+  const lows = v.map(x => x < LOW);
+  if (wasLow && bellOn && k !== "tidur") lows.forEach((x, i) => { if (x && !wasLow[i]) desktop.notification.show({ body: "Tamagoyen " + STATS[i].low.toLowerCase() + ". " + STATS[i].need + "." }).catch(() => {}); });
+  wasLow = lows;
+}
+function speak(words) {
+  say = say === words[0] ? words[1] : words[0];
+  $("say").textContent = say; $("say").hidden = false;
+  clearTimeout(sayTimer); sayTimer = setTimeout(() => { say = ""; $("say").hidden = true; render(); }, 3500);
+}
+function press(k) {
+  const now = Date.now(), doing = doingAt(state, now);
+  let op = k;
+  if (k === "sakit" && state.sick) op = "sembuh";
+  if (DOING[k] && k === doing) op = "selesai";
+  pending.push({ k: op, t: now });
+  if (pending.length > 300) { base = apply(base, pending.shift()); }
+  if (FOODS[op]) speak(FOODS[op].say);
+  else if (op === "mandi") speak(["Wangi!", "Bersih!"]);
+  else if (op === "selesai") speak(doing === "tidur" ? ["Bangun!", "Segar!"] : ["Beres!", "Mantap!"]);
+  else if (op === "sembuh") speak(["Sehat!", "Pulih!"]);
+  else { say = ""; $("say").hidden = true; }
+  keep(); render(true);
+  if (say) $("cat")?.classList.add("hop");
+  save();
+}
+ACTS.forEach(a => { $("act-" + a.k).onclick = () => press(a.k); });
+$("care").onclick = () => press(care);
+
+/* ---- Desktop app: icon, mini floating window, reminders ---- */
+let desktop = null, bellOn = false;
+const NORMAL = { width: 420, height: 700, minWidth: 320, minHeight: 180, backgroundColor: "#0f2f38" };
+const MINI = { frame: false, alwaysOnTop: true, dragHeight: 0, width: 400, height: 210, minWidth: 340, minHeight: 190, backgroundColor: "#0f2f38" };
+function appIcon() {
+  const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = c.height = 256;
+  g.fillStyle = "#17414C"; g.beginPath(); g.roundRect(8, 8, 240, 240, 54); g.fill();
+  CAT.forEach((r, y) => [...r].forEach((ch, x) => { if (COLOR[ch]) { g.fillStyle = COLOR[ch]; g.fillRect(24 + x * 13, 30 + y * 13, 13, 13); } }));
+  return c.toDataURL("image/png");
+}
+async function setupDesktop() {
+  if (!window.claude?.use) return;
+  const d = await claude.use("desktop");
+  if (!d) return;
+  if (!d.window) {
+    const offer = s => { if (s === "available" || s === "installed") { $("install").hidden = false; $("install").textContent = s === "installed" ? "Buka aplikasi" : "Pasang di desktop"; $("install").onclick = () => (s === "installed" && d.install.open ? d.install.open() : d.install.request()).then(offer).catch(() => note("Belum bisa dipasang. Coba dari menu artifact di app Claude.")); } else if (s === "unavailable") $("install").hidden = true; };
+    if (d.install) offer(await d.install.state());
+    return;
+  }
+  desktop = d;
+  d.app.dock.setIcon(appIcon()).catch(() => {});
+  let mini = !!store.get("mini");
+  const paint = () => { $("float").hidden = false; $("float").setAttribute("aria-pressed", mini); $("float").textContent = mini ? "Besar" : "Mini"; };
+  $("float").onclick = async () => {
+    const want = !mini;
+    store.set("mini", want);
+    try {
+      const r = await d.window.setOptions(want ? MINI : NORMAL);
+      mini = want; paint();
+      if (r.applied === "next_open") note("Tutup lalu buka lagi Tamagoyen untuk mengganti ukuran.");
+    } catch { store.set("mini", mini); note("Mode mini butuh izin jendela mengambang."); }
+  };
+  paint();
+  // Never ask for a permission on load: use the mini window only if it is already allowed
+  if (!mini || await d.permissions.state("overlay") === "granted") await d.window.setOptions(mini ? MINI : NORMAL).catch(() => {});
+  const paintBell = () => { $("bell").hidden = false; $("bell").setAttribute("aria-pressed", bellOn); };
+  bellOn = !!store.get("bell") && await d.permissions.state("notifications") === "granted";
+  $("bell").onclick = async () => {
+    if (bellOn) bellOn = false;
+    else {
+      const got = await d.permissions.request(["notifications"]).catch(() => null);
+      bellOn = got?.notifications === "granted";
+      note(bellOn ? "Pengingat aktif selama Tamagoyen terbuka." : "Izin notifikasi belum diberikan.");
+    }
+    store.set("bell", bellOn); paintBell();
+  };
+  paintBell();
+}
+
+keep(); render(true);
+const sized = new ResizeObserver(() => render(true)); sized.observe($("room"));
+setInterval(render, 5000, false);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+connect().catch(() => {}); setupDesktop().catch(() => {});
+}
+</script>
+</body>
+</html>
