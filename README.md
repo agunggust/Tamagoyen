@@ -1,12 +1,12 @@
-# Oyen
+# TamagTamagoyen
 
 Widget iPhone ala Tamagotchi: kucing oren pixel yang ikut menjalani harimu.
 
-Oyen punya empat stat yang turun seiring waktu. Kasih makan, mandikan, tidurkan, atau ajak kerja, dan ekspresinya ikut berubah.
+Tamagoyen punya empat stat yang turun seiring waktu. Kasih makan, mandikan, tidurkan, atau ajak kerja, dan ekspresinya ikut berubah.
 
 ## Tampilan
 
-![Contoh widget Oyen ukuran Small, Medium, dan Large saat dekil, tidur, senang, olahraga, dan sakit](docs/preview.png)
+![Contoh widget Tamagoyen ukuran Small, Medium, dan Large saat dekil, tidur, senang, olahraga, dan sakit](docs/preview.png)
 
 Gambar di atas adalah simulasi dari kode widget, bukan foto layar iPhone. Huruf di iPhone sedikit berbeda.
 
@@ -16,7 +16,7 @@ Gambar di atas adalah simulasi dari kode widget, bukan foto layar iPhone. Huruf 
 - Pilihan makan: Makan (+40 kenyang), Camilan (+15 mood, +5 kenyang), Kopi (+20 energi)
 - Aktivitas: main, olahraga, kerja, dan tidur, masing-masing mengubah stat dengan kecepatan berbeda
 - Tombol Sakit untuk hari ketika kamu sedang sakit
-- Perkiraan jam Oyen mulai lapar, ngantuk, bosan, atau dekil
+- Perkiraan jam Tamagoyen mulai lapar, ngantuk, bosan, atau dekil
 - Tersedia untuk Home Screen, Lock Screen, dan Control Center
 - Tanpa internet, lokasi, atau API key
 
@@ -47,7 +47,7 @@ Widget ini dibuat untuk widget app Claude, dan perlu iOS 26.4 ke atas serta app 
 ## Keterbatasan
 
 - iOS menampilkan widget sebagai gambar diam. Stat dihitung dari jam, tapi gambarnya diperbarui sekitar tiap 40 menit atau setelah tombol ditekan.
-- Widget tidak bisa mengirim notifikasi saat Oyen lapar.
+- Widget tidak bisa mengirim notifikasi saat Tamagoyen lapar.
 
 ## Kredit
 
